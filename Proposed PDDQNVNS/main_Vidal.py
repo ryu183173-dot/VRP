@@ -175,7 +175,7 @@ if __name__ == "__main__":
             Max_VRT = maxTime
             n_episodes = 200
             n_vehicles = depot_num
-            n_timesteps = max(data_df['DUE_DATE']) + 100
+            n_timesteps = max(data_df['DUE_DATE']) * 1000 + 100   # 元の生スケール(約750)に戻す
 
             alpha = 0.1
             beta = 0.2
