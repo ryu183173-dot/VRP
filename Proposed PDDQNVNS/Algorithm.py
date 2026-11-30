@@ -159,12 +159,11 @@ def RL_Agent(C, D, TW_C, Demands, Q, Clusters, T_Service, n_vehicles, n_episodes
                                 envs[depot][v]['idle'] = False
                                 reward = 0
                         
-                                unseen_clients = copy.deepcopy(envs[depot][v]['unvisited_clients'])
-                                # print(f"Unseen Clients for {depot} => ", unseen_clients)
-                                for item in unseen_clients:
-                                    if envs[depot][v]['Q'] < cluster_demands[depot][item]:
-                                        unseen_clients.remove(item)
-                                # print(f"Unseen Clients for {depot} => ", unseen_clients)
+                                unseen_clients = [
+                                    client
+                                    for client in envs[depot][v]['unvisited_clients']
+                                    if envs[depot][v]['Q'] >= cluster_demands[depot][client]
+                                ]
 
                                 if len(unseen_clients):
                                     rand_num = np.random.uniform(0,1)
