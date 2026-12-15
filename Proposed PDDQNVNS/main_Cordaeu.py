@@ -24,6 +24,8 @@ if __name__ == "__main__":
     Total_Solution = dict()
     Total_Distances = dict()
     RunTime = dict()
+    RunTime_RL = dict()   # 担当領域決定+RL(初期解生成)の時間
+    RunTime_VNS = dict()  # VNS(最終解)の時間
     results = []
 
     file_id = list(range(1, 21)) ## 1-21
@@ -148,6 +150,7 @@ if __name__ == "__main__":
         agent, routes = RL_Agent(C, D, TW_C, Demands, Max_VC, clusters, ServiceT_C, n_vehicles, n_episodes, n_timesteps, \
                 Q_update_frequency = 2, Target_update_freq = 4, route_max_time = Max_VRT, 
                 alpha=alpha, beta=beta)
+        rl_end_time = time.time()   # RL(初期解)の終了時刻
         
         # print("\n\nInitial routes >>", routes)
 
@@ -193,6 +196,8 @@ if __name__ == "__main__":
                                     "Depot_Num": len(depot_df)}
         finish_time = time.time()
         RunTime[ds_title] = finish_time - start_time
+        RunTime_RL[ds_title] = rl_end_time - start_time
+        RunTime_VNS[ds_title] = finish_time - rl_end_time
 
         results.append({"DS":ds_title, 
                         "Initial_Solution": initial_solution, 
@@ -200,6 +205,8 @@ if __name__ == "__main__":
                 "Initial_Dist": np.sum(initial_distance),
                 "Final_Dist": np.sum(final_distance),
                 "Time": RunTime[ds_title],
+                "Time_RL": RunTime_RL[ds_title],
+                "Time_VNS": RunTime_VNS[ds_title],
                 "Cust_Num": len(data_df),
                 "Depot_Num": len(depot_df)})
         print(f"\n================ Evaluation For Instance {ds_title} Finished ======================\n")
@@ -221,6 +228,8 @@ if __name__ == "__main__":
         file.write(f'{key} >> Solution: {Total_Solution[key]}\n')
         file.write(f'{key} >> Distance: {Total_Distances[key]["Sum"]}\n')
         file.write(f'{key} >> Run Time: {RunTime[key]}\n')
+        file.write(f'{key} >> Run Time (RL / initial solution): {RunTime_RL.get(key, float("nan"))}\n')
+        file.write(f'{key} >> Run Time (VNS / final solution): {RunTime_VNS.get(key, float("nan"))}\n')
         file.write("==========================\n")
 
     print("Mean Total Sum Distances on the instances: ", np.mean(distances_sum))
@@ -228,5 +237,10 @@ if __name__ == "__main__":
 
     file.write(f"Mean Total Sum Distances on the instances: {np.mean(distances_sum)}\n")
     file.write(f"Mean Total Run Time on the instances (s): {np.mean(runtime_sum)}\n")
+    _rl = [v for v in RunTime_RL.values() if v == v]
+    _vns = [v for v in RunTime_VNS.values() if v == v]
+    file.write(f"Mean Run Time RL / initial solution (s): {np.mean(_rl) if _rl else float('nan')}\n")
+    file.write(f"Mean Run Time VNS / final solution (s): {np.mean(_vns) if _vns else float('nan')}\n")
+    print("Mean Run Time RL (s):", np.mean(_rl) if _rl else float('nan'), "| VNS (s):", np.mean(_vns) if _vns else float('nan'))
 
     file.close()
