@@ -20,7 +20,7 @@ import ast
 ##   are from 0 to 1000, and the max horizon is considered to be 1.
 
 # 1回の実行で新たに処理するインスタンス数
-MAX_INSTANCES_PER_RUN = 1
+MAX_INSTANCES_PER_RUN = 28
 
 if __name__ == "__main__":
     dataset = "Vidal"
@@ -178,7 +178,7 @@ if __name__ == "__main__":
             Max_VRT = maxTime
             n_episodes = 200
             n_vehicles = depot_num
-            n_timesteps = max(data_df['DUE_DATE']) + 100
+            n_timesteps = max(data_df['DUE_DATE']) * 1000 + 100
 
             alpha = 0.1
             beta = 0.2
